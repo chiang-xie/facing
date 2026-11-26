@@ -1,0 +1,125 @@
+#include <iostream>
+#include <cmath>
+#include <iomanip>
+#include <algorithm>
+using namespace std;
+
+class Point
+{
+private:
+    double x, y, z;
+public:
+    // 构造函数
+    Point(double xx = 0, double yy = 0, double zz = 0) : x(xx), y(yy), z(zz) {}
+
+    // Init初始化
+    void Init(double xx, double yy, double zz)
+    {
+        x = xx;
+        y = yy;
+        z = zz;
+    }
+
+    // get接口
+    double getX() const { return x; }
+    double getY() const { return y; }
+    double getZ() const { return z; }
+
+    // set接口
+    void setX(double xx) { x = xx; }
+    void setY(double yy) { y = yy; }
+    void setZ(double zz) { z = zz; }
+
+    // 输出 (x, y, z) 保留两位小数
+    void display() const
+    {
+        cout << fixed << setprecision(2);
+        cout << "(" << x << ", " << y << ", " << z << ")";
+    }
+
+    // 成员函数：当前点到other的欧氏距离（this版本，用于对比友元）
+    double distanceTo(const Point &other) const
+    {
+        double dx = fabs(x - other.x);
+        double dy = fabs(y - other.y);
+        double dz = fabs(z - other.z);
+        return sqrt(dx*dx + dy*dy + dz*dz);
+    }
+
+    // 友元声明
+    friend double euclideanDistance(const Point &a, const Point &b);
+    friend double manhattanDistance(const Point &a, const Point &b);
+    friend double chebyshevDistance(const Point &a, const Point &b);
+    friend Point midpoint(const Point &a, const Point &b);
+
+    // ========== 选做：重载友元，求到原点距离 ==========
+    friend double euclideanDistance(const Point &p);
+};
+
+// 两点欧氏距离
+double euclideanDistance(const Point &a, const Point &b)
+{
+    double dx = fabs(a.x - b.x);
+    double dy = fabs(a.y - b.y);
+    double dz = fabs(a.z - b.z);
+    return sqrt(dx*dx + dy*dy + dz*dz);
+}
+
+// 曼哈顿距离
+double manhattanDistance(const Point &a, const Point &b)
+{
+    double dx = fabs(a.x - b.x);
+    double dy = fabs(a.y - b.y);
+    double dz = fabs(a.z - b.z);
+    return dx + dy + dz;
+}
+
+// 切比雪夫距离
+double chebyshevDistance(const Point &a, const Point &b)
+{
+    double dx = fabs(a.x - b.x);
+    double dy = fabs(a.y - b.y);
+    double dz = fabs(a.z - b.z);
+    return max({dx, dy, dz});
+}
+
+// 中点
+Point midpoint(const Point &a, const Point &b)
+{
+    double mx = (a.x + b.x) / 2.0;
+    double my = (a.y + b.y) / 2.0;
+    double mz = (a.z + b.z) / 2.0;
+    return Point(mx, my, mz);
+}
+
+// 选做重载：点到原点欧氏距离
+double euclideanDistance(const Point &p)
+{
+    return sqrt(p.x*p.x + p.y*p.y + p.z*p.z);
+}
+
+int main()
+{
+    double x1,y1,z1,x2,y2,z2;
+    cin >> x1 >> y1 >> z1 >> x2 >> y2 >> z2;
+    Point A(x1,y1,z1);
+    Point B(x2,y2,z2);
+
+    cout << fixed << setprecision(2);
+    cout << "A = "; A.display();
+    cout << " B = "; B.display();
+    cout << " Euclidean distance: " << euclideanDistance(A,B);
+    cout << " Manhattan distance: " << manhattanDistance(A,B);
+    cout << " Chebyshev distance: " << chebyshevDistance(A,B);
+    Point M = midpoint(A,B);
+    cout << " Midpoint: "; M.display();
+    cout << endl;
+
+    // 对比成员函数版本 distanceTo
+    // cout << "成员函数版本欧氏距离：" << A.distanceTo(B) << endl;
+
+    // 选做测试：到原点距离
+    // cout << "A到原点距离：" << euclideanDistance(A) << endl;
+
+    return 0;
+}
