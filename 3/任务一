@@ -1,0 +1,173 @@
+#include <iostream>
+#include <iomanip>
+using namespace std;
+
+class Date
+{
+private:
+    int year;
+    int month;
+    int day;
+
+    // 私有辅助：判断闰年
+    bool isLeapYearHelper(int y) const
+    {
+        return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
+    }
+
+    // 私有辅助：获取当月最大天数
+    int getMaxDay(int y, int m) const
+    {
+        if (m == 2)
+            return isLeapYearHelper(y) ? 29 : 28;
+        else if (m == 4 || m == 6 || m == 9 || m == 11)
+            return 30;
+        else
+            return 31;
+    }
+
+    // 私有辅助：校验日期是否合法
+    bool isValid(int y, int m, int d) const
+    {
+        if (y < 1 || m < 1 || m > 12)
+            return false;
+        if (d < 1 || d > getMaxDay(y, m))
+            return false;
+        return true;
+    }
+
+public:
+    // 构造函数，初始化列表 + 合法性校验
+    Date(int y = 1900, int m = 1, int d = 1)
+        : year(y), month(m), day(d)
+    {
+        if (!isValid(year, month, day))
+        {
+            cout << "非法日期！已重置为默认日期1900-01-01" << endl;
+            year = 1900;
+            month = 1;
+            day = 1;
+        }
+    }
+
+    // Init手工初始化
+    void Init(int y, int m, int d)
+    {
+        if (isValid(y, m, d))
+        {
+            year = y;
+            month = m;
+            day = d;
+        }
+        else
+        {
+            cout << "非法日期！已重置为默认日期1900-01-01" << endl;
+            year = 1900;
+            month = 1;
+            day = 1;
+        }
+    }
+
+    // get接口
+    int getYear() const { return year; }
+    int getMonth() const { return month; }
+    int getDay() const { return day; }
+
+    // set接口，带校验
+    void setYear(int y)
+    {
+        if (y >= 1)
+            year = y;
+        else
+            cout << "年份非法，修改失败" << endl;
+    }
+    void setMonth(int m)
+    {
+        if (m >= 1 && m <= 12)
+            month = m;
+        else
+            cout << "月份非法，修改失败" << endl;
+    }
+    void setDay(int d)
+    {
+        if (d >= 1 && d <= getMaxDay(year, month))
+            day = d;
+        else
+            cout << "日期非法，修改失败" << endl;
+    }
+
+    // 输出 YYYY-MM-DD
+    void display() const
+    {
+        cout << "Date: "
+             << setw(4) << setfill('0') << year << "-"
+             << setw(2) << setfill('0') << month << "-"
+             << setw(2) << setfill('0') << day;
+    }
+
+    // 基姆拉尔森公式，返回0周日，1周一...6周六
+    int calWeekday() const
+    {
+        int y = year;
+        int m = month;
+        int d = day;
+        if (m == 1 || m == 2)
+        {
+            m += 12;
+            y--;
+        }
+        int w = (d + 2 * m + 3 * (m + 1) / 5 + y + y / 4 - y / 100 + y / 400 + 1) % 7;
+        return w;
+    }
+
+    // ========== 选做部分 ==========
+    bool isLeapYear() const
+    {
+        return isLeapYearHelper(year);
+    }
+
+    void nextDay()
+    {
+        int maxd = getMaxDay(year, month);
+        if (day < maxd)
+        {
+            day++;
+        }
+        else
+        {
+            day = 1;
+            if (month < 12)
+                month++;
+            else
+            {
+                month = 1;
+                year++;
+            }
+        }
+    }
+};
+
+// 根据数字转中文星期
+void printWeek(int w)
+{
+    const char* week[] = {"星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"};
+    cout << " Weekday: " << week[w];
+}
+
+int main()
+{
+    int y, m, d;
+    cin >> y >> m >> d;
+    Date dt(y, m, d);
+    dt.display();
+    int w = dt.calWeekday();
+    printWeek(w);
+    cout << endl;
+
+    /* 测试nextDay 打开注释即可测试
+    dt.nextDay();
+    dt.display();
+    cout << endl;
+    */
+    return 0;
+}
